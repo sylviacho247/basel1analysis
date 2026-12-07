@@ -1,6 +1,6 @@
 # Talk the talk: Do language skills, experiences, or attitudes predict heritage language use in multilingual caregivers?
 
-Data and analysis code for the paper.
+Supplemental materials, data, and analysis code for the paper.
 
 ## Files
 
@@ -28,16 +28,16 @@ source("basel1_analysis.R")
 
 It takes about a minute and writes its results as csv files to `tables/`. It draws no figures.
 
-The results in the paper were obtained with R 4.4.3, lavaan 0.6-19 and psych 2.6.5. Other versions can give slightly different last digits; on a second computer (Linux, R 4.3.3 and older versions of the packages) no number in the tables differed by more than 0.00001.
+The results in the paper were obtained with R 4.4.3, lavaan 0.6-19 and psych 2.6.5. Other versions can give slightly different last digits; on a second computer (Linux, R 4.3.3 and older versions of the packages), but no number in the tables differ by more than 0.00001.
 
 While it runs, psych prints `Number of categories should be increased in order to count frequencies` several times, and R warns a few times that `the standard deviation is zero`. Both are expected. The first is about an optional frequency table of `alpha()`. The second comes from the parallel analysis, which draws a resampled data set again when one of its questions has no variation.
 
 ## What the script does
 
-1. Sample. 59 of the 106 caregivers (39 families) are analysed. `tables/exclusions.csv` gives the number left after each exclusion step.
+1. Sample. 59 of the 106 caregivers (39 families) are analyzed. `tables/exclusions.csv` gives the number left after each exclusion step.
 2. Scores.
    - LEAP-Q: confirmatory factor models with one to four factors of the nine questions about English (lavaan), and five scores: one for each of the four factors, and a total.
-   - EOQ and Custom Lab: a parallel analysis and a principal component analysis of the 58 questions, with six varimax-rotated components (psych). These are estimated on the 77 caregivers who are not native speakers of English and filled in an EOQ, whether or not their recording is analysed. Eight scores: the EOQ total, the Custom Lab total and the six components.
+   - EOQ and Custom Lab: a parallel analysis and a principal component analysis of the 58 questions, with six varimax-rotated components (psych). These are estimated on the 77 caregivers 1. who are not native speakers of English and 2. filled in an EOQ, whether or not their recording is analyzed. Eight scores: the EOQ total, the Custom Lab total and the six components.
 3. Models. For each of the 13 scores, a beta-binomial logistic mixed model of the annotated clips (glmmTMB),
 
    ```
@@ -45,8 +45,6 @@ While it runs, psych prints `Number of categories should be increased in order t
    ```
 
    fitted to all caregivers and within each group (caregivers who share an L1 with their partner, and caregivers who do not), and a model with the group (`register * score * group`). Every caregiver has one recording, so `(1 | caregiver)` is the `(1 | Child:Caregiver)` of the Supplementary Materials.
-
-The parallel analysis uses a fixed seed and one core, so that its simulated eigenvalues are the same on every computer.
 
 ## Tables
 
