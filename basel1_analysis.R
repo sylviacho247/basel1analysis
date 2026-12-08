@@ -5,6 +5,9 @@
 #   3. beta-binomial logistic models of the annotated clips (L1 vs English)
 #
 # input:  basel1_data.csv, one row per caregiver and recording (see basel1_data_dictionary.csv)
+#         parts 1 and 2 run from it, and make the long data
+# long data: basel1_data_long.csv, one row per clip (see basel1_data_long_dictionary.csv)
+#         part 3, the models, runs from it
 # output: csv tables in the folder tables/
 # run from the folder that holds basel1_data.csv
 
@@ -195,7 +198,7 @@ reliability <- bind_rows(lapply(c(
   component_items
 ), cronbach), .id = "score")
 
-# 3. beta-binomial logistic models of the clips ----
+# long data ----
 
 scores <- list(
   "LEAP-Q" = c("EN_total", "EN_acquisition", "EN_fluency", "EN_proficiency", "EN_accent"),
@@ -206,29 +209,50 @@ scores <- list(
 s <- d[keep, ]
 s[unlist(scores)] <- lapply(s[unlist(scores)], function(x) (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE))
 s$age <- s$infant_age_months - mean(s$infant_age_months[!duplicated(s$infant)])
-s$L1_group <- factor(s$L1_group, levels = c("Share an L1", "Do not share an L1"))
 
-# one row per caregiver and register
-long <- s |>
-  pivot_longer(n_L1_ADS:n_EN_IDS, names_to = c(".value", "register"), names_pattern = "(n_.*)_(.*)") |>
-  mutate(register = factor(register, levels = c("ADS", "IDS")))
+# one row per clip, with L1 = 1 for a clip in the L1 and 0 for a clip in English
+s |>
+  pivot_longer(n_L1_ADS:n_EN_IDS, names_to = c("language", "register"), names_pattern = "n_(.*)_(.*)",
+               values_to = "clips") |>
+  uncount(clips) |>
+  mutate(L1 = as.integer(language == "L1")) |>
+  select(family, caregiver, infant, L1_group, register, L1, age, all_of(unlist(scores, use.names = FALSE))) |>
+  write.csv("basel1_data_long.csv", row.names = FALSE)
 
-# L1 clips vs English clips, with a random intercept per caregiver
-f_score <- cbind(n_L1, n_EN) ~ register * score + age + (1 | caregiver)
-f_group <- cbind(n_L1, n_EN) ~ register * score * L1_group + age + (1 | caregiver)
+# 3. beta-binomial logistic models of the clips ----
+
+# the models are run from the long data
+long <- read.csv("basel1_data_long.csv")
+long$register <- factor(long$register, levels = c("ADS", "IDS"))
+long$L1_group <- factor(long$L1_group, levels = c("Share an L1", "Do not share an L1"))
+
+# the clips of a caregiver in a register differ in nothing but their language, and the beta-binomial
+# takes them as two counts, the number of L1 clips and the number of English clips:
+# count_clips() counts them (one row per caregiver and register)
+count_clips <- function(data) {
+  data |>
+    group_by(across(-L1)) |>
+    summarise(n_L1 = sum(L1), n_EN = sum(L1 == 0), .groups = "drop")
+}
+
+# L1 clips vs English clips, with a random intercept per infant and caregiver
+# (every caregiver was recorded with one infant, so this is one intercept per caregiver)
+f_score <- cbind(n_L1, n_EN) ~ register * score + age + (1 | infant:caregiver)
+f_group <- cbind(n_L1, n_EN) ~ register * score * L1_group + age + (1 | infant:caregiver)
 
 # each model is fitted with ADS and then with IDS as the reference register,
 # which gives the effect of the score in each register
 fit <- function(v, formula, data) {
   data <- data[!is.na(data[[v]]), ]
   data$score <- data[[v]]
+  data <- count_clips(data)
   bind_rows(lapply(c(ADS = "ADS", IDS = "IDS"), function(ref) {
     data$register <- relevel(data$register, ref)
     m <- glmmTMB(formula, data = data, family = betabinomial)
     b <- coef(summary(m))$cond
     data.frame(
       term = rownames(b), estimate = b[, 1], se = b[, 2], z = b[, 3], p = b[, 4],
-      sd_caregiver = sqrt(VarCorr(m)$cond$caregiver[1]),
+      sd_caregiver = sqrt(VarCorr(m)$cond[["infant:caregiver"]][1]),
       dispersion = sigma(m),
       caregivers = n_distinct(data$caregiver),
       clips = sum(data$n_L1 + data$n_EN),
