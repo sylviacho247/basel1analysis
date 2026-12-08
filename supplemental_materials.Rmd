@@ -1,0 +1,350 @@
+---
+title: "Supplementary Materials: Full model results"
+subtitle: "Talk the talk: Do language skills, experiences, or attitudes predict heritage language use in multilingual caregivers?"
+output:
+  html_document:
+    theme: flatly
+    mathjax: null
+---
+
+<style>
+@media print {
+  tr { break-inside: avoid; }
+  h1, h2, .table-caption { break-after: avoid; }
+  .table-caption { break-inside: avoid; }
+}
+</style>
+
+```{r setup, include = FALSE}
+# Supplementary materials of BaSeL-1: the full results of the beta-binomial logistic models.
+# Every number comes from basel1_analysis.R, which this file runs.
+# To use: keep this file in the folder that holds basel1_analysis.R and basel1_data_long.csv,
+# open it in RStudio and click Knit (under a minute: all the models are fitted again).
+# For the PDF: knit, then run the last chunk of this file (the green arrow of the chunk "pdf").
+
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, results = "asis")
+
+if (!all(file.exists(c("basel1_analysis.R", "basel1_data_long.csv")))) {
+  stop("Knit this file in the folder that holds basel1_analysis.R and basel1_data_long.csv.")
+}
+source("basel1_analysis.R", local = knitr::knit_global())
+library(tidyr) # for pivot_wider(), which lays out the odds-ratio tables of this file
+```
+
+```{r labels, include = FALSE}
+# names of the scores, and what a higher score means
+score_name <- c(
+  EN_total = "English total (9 questions)",
+  EN_acquisition = "Factor 1 - English age of acquisition",
+  EN_fluency = "Factor 2 - English age of fluency",
+  EN_proficiency = "Factor 3 - English proficiency",
+  EN_accent = "Factor 4 - English accent",
+  EOQ_total = "EOQ total (31 questions)",
+  CustomLab_total = "Custom Lab total (27 questions)",
+  PC1 = "PC1 Commitment to the heritage language",
+  PC2 = "PC2 Heritage-language orientation",
+  PC3 = "PC3 Discrimination",
+  PC4 = "PC4 Importance of language to identity and public life",
+  PC5 = "PC5 'One language harms the other'",
+  PC6 = "PC6 Childhood heritage-group network"
+)
+score_higher <- c(
+  EN_total = "less English-like profile",
+  EN_acquisition = "acquired later",
+  EN_fluency = "fluent later",
+  EN_proficiency = "less proficient",
+  EN_accent = "stronger accent",
+  EOQ_total = "more oriented to the heritage language & group",
+  CustomLab_total = "more oriented to the heritage language",
+  PC1 = "heritage language more important for self & child",
+  PC2 = "speaks, reads, writes & prefers the heritage language more",
+  PC3 = "less discrimination experienced",
+  PC4 = paste("both languages matter more; wants heritage language present in community, Canada, schools;",
+              "English is important in identity and public life"),
+  PC5 = "stronger belief that one language harms the other",
+  PC6 = "more heritage-group schoolmates, friends, neighbors"
+)
+
+# names of the terms: the models of all caregivers and of each group, and the group-difference models
+term_name <- c(
+  "(Intercept)" = "Intercept",
+  "registerIDS" = "Register (IDS - ADS)",
+  "score" = "Score (ADS slope)",
+  "age" = "Child age (per month, centered)",
+  "registerIDS:score" = "Register x score"
+)
+term_name_group <- c(
+  "(Intercept)" = "Intercept",
+  "registerIDS" = "Register (IDS - ADS)",
+  "score" = "Score (ADS slope, share an L1)",
+  "L1_groupDo not share an L1" = "Group (do not share - share)",
+  "age" = "Child age (per month, centered)",
+  "registerIDS:score" = "Register x score",
+  "registerIDS:L1_groupDo not share an L1" = "Register x Group",
+  "score:L1_groupDo not share an L1" = "Score x Group (difference in the ADS slope)",
+  "registerIDS:score:L1_groupDo not share an L1" = "Register x score x Group"
+)
+register_name <- c(ADS = "talking to adults (ADS)", IDS = "talking to the infant (IDS)")
+group_names <- c("Share an L1", "Do not share an L1")
+```
+
+```{r functions, include = FALSE}
+# p values: p_short(.0049) is ".005" and p_text(.0049) is "p = .005"
+p_short <- function(p) ifelse(p < .001, "< .001", sub("^0", "", sprintf("%.3f", p)))
+p_text <- function(p, letter = "p") paste(letter, ifelse(p < .001, "< .001", paste("=", p_short(p))))
+
+# print a table, with its caption above it
+# (a markdown table: the number of dashes under a column name sets the relative width of the column)
+show_table <- function(x, caption = NULL, widths, right = character()) {
+  rule <- ifelse(names(x) %in% right, paste0(strrep("-", widths), ":"), paste0(":", strrep("-", widths)))
+  lines <- c(
+    paste(names(x), collapse = " | "),
+    paste(rule, collapse = " | "),
+    do.call(paste, c(unname(as.list(x)), sep = " | "))
+  )
+  if (!is.null(caption)) cat("\n\n::: {.table-caption}\n", caption, "\n:::", sep = "")
+  cat("\n\n", paste0("| ", lines, " |", collapse = "\n"), "\n\n", sep = "")
+}
+
+# odds ratio per SD of the score in each register and their ratio: all caregivers, or each group
+or_table <- function(set, by_group = FALSE) {
+  x <- odds_ratios |>
+    filter(questionnaire == set, (group != "All caregivers") == by_group) |>
+    mutate(cell = ifelse(
+      register == "IDS vs ADS",
+      sprintf("x %.2f [%.2f, %.2f], %s", OR, OR_low, OR_high, p_text(p)),
+      sprintf("OR %.2f [%.2f, %.2f], %s, %s", OR, OR_low, OR_high, p_text(p), p_text(q, "q"))
+    )) |>
+    select(Group = group, score, Caregivers = caregivers, register, cell) |>
+    pivot_wider(names_from = register, values_from = cell) |>
+    arrange(match(Group, group_names), match(score, scores[[set]])) |>
+    transmute(
+      Group,
+      Score = sprintf("%s (higher = %s)", score_name[score], score_higher[score]),
+      Caregivers,
+      `Odds ratio, to adults (ADS)` = ADS,
+      `Odds ratio, to the infant (IDS)` = IDS,
+      `IDS / ADS (ratio of the odds ratios)` = `IDS vs ADS`
+    )
+  if (by_group) x else select(x, -Group)
+}
+
+# every coefficient of the models: all caregivers, each group, or the group-difference models
+# Dispersion is the parameter phi that glmmTMB reports; Clip correlation = 1 / (1 + phi) is the
+# correlation between two clips of the same caregiver and register
+full_table <- function(set, fitted_to) {
+  term_labels <- if (identical(fitted_to, "Group difference")) term_name_group else term_name
+  x <- full_models |>
+    filter(questionnaire == set, model %in% fitted_to) |>
+    arrange(match(model, fitted_to), match(score, scores[[set]]), match(term, names(term_labels))) |>
+    transmute(
+      Group = model,
+      Score = score_name[score],
+      Term = term_labels[term],
+      Estimate = sprintf("%.3f", estimate),
+      SE = sprintf("%.3f", se),
+      z = sprintf("%.3f", z),
+      p = ifelse(p < .001, "<&nbsp;.001", sprintf("%.3f", p)),
+      `SD caregiver` = sprintf("%.3f", sd_caregiver),
+      Dispersion = sprintf("%.3f", dispersion),
+      `Clip correlation` = sprintf("%.3f", 1 / (1 + dispersion)),
+      Caregivers = caregivers,
+      Clips = clips
+    )
+  if (length(fitted_to) > 1) x else select(x, -Group)
+}
+
+# the score x Group term of the group-difference models in each register
+group_table <- function(set) {
+  group_effects |>
+    filter(questionnaire == set, effect == "Score x Group") |>
+    arrange(match(score, scores[[set]]), match(register, names(register_name))) |>
+    transmute(
+      Score = score_name[score],
+      Register = register_name[register],
+      `Difference in log-odds slope (do not share - share)` = sprintf("%+.3f (SE %.3f)", estimate, se),
+      p = p_short(p),
+      `FDR q` = p_short(q)
+    )
+}
+n_group_tests <- function(set) sum(group_effects$questionnaire == set & group_effects$effect == "Score x Group")
+
+# relative widths of the columns
+w_or <- c(34, 10, 20, 20, 16)
+w_or_group <- c(9, 28, 10, 19, 19, 15)
+w_full <- c(42, 33, 14, 10, 12, 11, 16, 17, 18, 17, 10)
+w_full_group <- c(14, 36, 28, 14, 10, 12, 11, 16, 17, 18, 17, 10)
+w_group <- c(30, 23, 35, 6, 6)
+
+# what the full-output tables say about their columns
+columns_note <- paste(
+  "SD caregiver = SD of the random intercepts (log-odds scale);",
+  "Dispersion = the beta-binomial dispersion parameter (phi; a larger value is less overdispersion: closer to a plain binomial);",
+  "Clip correlation = 1 / (1 + phi), the correlation between two clips of the same caregiver and register (a larger value is more overdispersion);",
+  "Clips = the clips that the model is fitted to."
+)
+
+# the data of the models: the long data (one row per clip), and its clips counted per caregiver and register
+counts <- count_clips(long)
+n_caregivers <- n_distinct(counts$caregiver)
+n_rows <- nrow(counts)
+n_clips <- format(nrow(long), big.mark = ",")
+```
+
+# 1. The model
+
+One beta-binomial logistic mixed model per score (glmmTMB). The models are of the clips: every annotated clip is in the L1 or in English, and the outcome is the number of L1 clips against the number of English clips.
+
+**The data.** The models are run on the long data, `basel1_data_long.csv`. The long data have one row per clip: the `r n_clips` clips of the `r n_caregivers` caregivers of the analysis sample, with `L1` = 1 for a clip in the L1 and 0 for a clip in English. The clips of a caregiver in a register differ in nothing but their language, so the beta-binomial takes them as two counts, the number of L1 clips and the number of English clips. The model function counts them: one row per caregiver and register, `r n_rows` rows in all (`r n_caregivers` caregivers x 2 registers). A model uses the caregivers who have the score: the columns Caregivers and Clips of the full-output tables give their number and the number of their clips. These are the first rows of the counts (`head(count_clips(long))` in `basel1_analysis.R`: the columns that the models use, and one of the scores):
+
+```{r first-rows}
+first_rows <- as.data.frame(head(counts[c("caregiver", "infant", "L1_group", "register", "n_L1", "n_EN", "age", "EOQ_total")]))
+first_rows$age <- sprintf("%.2f", first_rows$age)
+first_rows$EOQ_total <- sprintf("%.2f", first_rows$EOQ_total)
+names(first_rows) <- paste0("`", names(first_rows), "`")
+show_table(first_rows, widths = c(12, 15, 22, 10, 8, 8, 9, 13), right = c("`n_L1`", "`n_EN`", "`age`", "`EOQ_total`"))
+```
+
+`n_L1` and `n_EN` are the numbers of L1 clips and of English clips of the caregiver in the register. `infant` is the child the caregiver was recorded with: every caregiver has one child (in the family with twins, only the recording with the first twin is analyzed), and the two caregivers of a family have the same child. `age` is the age of the child in months, centered at the mean; the scores are in SD units.
+
+**The model.**
+
+```
+cbind(L1 clips, English clips) ~ Register * score + Child age + (1 | Child:Caregiver)
+```
+
+`Child:Caregiver` gives one random intercept for each caregiver with their child, shared by the caregiver's two rows. Every caregiver has one child, so this is one intercept per caregiver. Counts are the usual way to enter the clips in a binomial model: a binomial model of the `r n_rows` rows of counts gives the same estimates as one of the `r n_clips` rows of the long data. The beta-binomial needs the counts, because it also estimates how much more the share of L1 clips differs from row to row than a binomial expects (its dispersion parameter, below).
+
+The group-difference models add Group (the caregiver shares an L1 with their partner, or does not) and its interactions:
+
+```
+cbind(L1 clips, English clips) ~ Register * score * Group + Child age + (1 | Child:Caregiver)
+```
+
+A coefficient is a change in the log odds that a clip is in the L1; its exponential is the **odds ratio** (OR) per 1 SD of the score (above 1: caregivers with a higher score speak more L1; below 1: more English). Each model is fitted with adult-directed speech (ADS) and then infant-directed speech (IDS) as the reference register, which gives both odds ratios; the Register x score interaction is their ratio (IDS OR / ADS OR). *p* values are Wald *z* tests; *q* is the FDR-corrected *p* (Benjamini-Hochberg), computed over the tests named in each table's caption.
+
+Terms in the full-output tables (ADS is the reference register):
+
+* **Intercept**: log odds that a clip is in the L1, in ADS at the average score.
+* **Register (IDS - ADS)**: IDS minus ADS (log odds), at the average score.
+* **Score (ADS slope)**: change in the log odds per 1 SD, in ADS (main effect; exp = odds ratio).
+* **Child age (per month, centered)**: change in the log odds per month of age (centered at the mean).
+* **Register x score**: IDS effect minus ADS effect (interaction; exp = ratio of the odds ratios).
+
+The other columns of the full-output tables:
+
+* **SD caregiver**: SD of the random intercepts of the caregivers (log-odds scale).
+* **Dispersion**: the dispersion parameter of the beta-binomial (phi), as glmmTMB reports it. A larger value is *less* overdispersion: in a row of *n* clips, the variance of the number of L1 clips is that of a binomial times 1 + (*n* - 1) / (1 + phi), so the larger phi, the closer to a plain binomial.
+* **Clip correlation**: the same parameter as a correlation, 1 / (1 + phi): the correlation between two clips of the same caregiver and register. 0 is a plain binomial, and a larger value is *more* overdispersion.
+* **Caregivers**, **Clips**: the caregivers in the model and the number of their clips. Every caregiver has two rows of counts, one per register.
+
+# 2. LEAP-Q English scores
+
+## 2.1 All caregivers
+
+```{r s1-s2}
+show_table(
+  or_table("LEAP-Q"),
+  "Table S1. The estimates behind Figure 2 of the paper (all caregivers): the odds ratio [95% CI] per SD of the score in each register, and the interaction as the ratio of the two odds ratios (IDS / ADS; below 1 = the score matters less for speech to the infant). q = FDR-corrected p within register.",
+  w_or, right = "Caregivers"
+)
+show_table(
+  full_table("LEAP-Q", "All caregivers"),
+  paste("Table S2. LEAP-Q: full output of every model (all caregivers; ADS reference register). Estimates are changes in the log odds that a clip is in the L1 (exp = odds ratio); scores are standardized. Terms and columns are defined in section 1.", columns_note),
+  w_full, right = c("Caregivers", "Clips")
+)
+```
+
+## 2.2 Within each group (share an L1, or not)
+
+```{r s3-s4}
+show_table(
+  or_table("LEAP-Q", by_group = TRUE),
+  "Table S3. The estimates behind Figure C4 of the paper: the same model fitted within each group (caregivers who share an L1 with their partner and caregivers who do not). q = FDR-corrected p within group and register.",
+  w_or_group, right = "Caregivers"
+)
+show_table(
+  full_table("LEAP-Q", group_names),
+  "Table S4. LEAP-Q: full output of the models fitted within each group (ADS reference register; scores standardized over all caregivers).",
+  w_full_group, right = c("Caregivers", "Clips")
+)
+```
+
+## 2.3 Difference between the two groups
+
+```{r s5-s6}
+show_table(
+  group_table("LEAP-Q"),
+  sprintf("Table S5. Does the effect differ between the two groups? The score x Group term of the group-difference model, in each register (a difference in log-odds slopes), corrected over the %d tests. Full output in Table S6.", n_group_tests("LEAP-Q")),
+  w_group, right = c("p", "FDR q")
+)
+show_table(
+  full_table("LEAP-Q", "Group difference"),
+  "Table S6. LEAP-Q: full output of the group-difference models (ADS reference register; 'Share an L1' reference group). Score x Group is the test reported in Table S5; the three-way term says whether the register difference in the effect differs between the groups.",
+  w_full, right = c("Caregivers", "Clips")
+)
+```
+
+# 3. EOQ + Custom Lab combined
+
+## 3.1 All caregivers
+
+```{r s7-s8}
+show_table(
+  or_table("EOQ + Custom Lab"),
+  "Table S7. The estimates behind Figure 3 of the paper (all caregivers): the odds ratio [95% CI] per SD of the score in each register, and the interaction as the ratio of the two odds ratios (IDS / ADS). q = FDR-corrected p within register.",
+  w_or, right = "Caregivers"
+)
+show_table(
+  full_table("EOQ + Custom Lab", "All caregivers"),
+  paste("Table S8. EOQ + Custom Lab: full output of every model (all caregivers; ADS reference register). Estimates are changes in the log odds that a clip is in the L1 (exp = odds ratio); scores are standardized. Terms and columns are defined in section 1.", columns_note),
+  w_full, right = c("Caregivers", "Clips")
+)
+```
+
+## 3.2 Within each group (share an L1, or not)
+
+```{r s9-s10}
+show_table(
+  or_table("EOQ + Custom Lab", by_group = TRUE),
+  "Table S9. The estimates behind Figure C5 of the paper: the same model fitted within each group (caregivers who share an L1 with their partner and caregivers who do not). q = FDR-corrected p within group and register.",
+  w_or_group, right = "Caregivers"
+)
+show_table(
+  full_table("EOQ + Custom Lab", group_names),
+  "Table S10. EOQ + Custom Lab: full output of the models fitted within each group (ADS reference register; scores standardized over all caregivers).",
+  w_full_group, right = c("Caregivers", "Clips")
+)
+```
+
+## 3.3 Difference between the two groups
+
+```{r s11-s12}
+show_table(
+  group_table("EOQ + Custom Lab"),
+  sprintf("Table S11. Does the effect differ between the two groups? The score x Group term of the group-difference model, in each register (a difference in log-odds slopes), corrected over the %d tests. Full output in Table S12.", n_group_tests("EOQ + Custom Lab")),
+  w_group, right = c("p", "FDR q")
+)
+show_table(
+  full_table("EOQ + Custom Lab", "Group difference"),
+  "Table S12. EOQ + Custom Lab: full output of the group-difference models (ADS reference register; 'Share an L1' reference group). Score x Group is the test reported in Table S11; the three-way term says whether the register difference in the effect differs between the groups.",
+  w_full, right = c("Caregivers", "Clips")
+)
+```
+
+```{r pdf, eval = FALSE, include = FALSE}
+# makes supplemental_materials.pdf from the knitted html file, with the title and the page number under every page
+# knit first, then run this chunk; it needs the package pagedown and Chrome or Edge
+pagedown::chrome_print(
+  "supplemental_materials.html",
+  options = list(
+    displayHeaderFooter = TRUE,
+    headerTemplate = "<span></span>",
+    footerTemplate = paste0(
+      "<div style='width: 100%; text-align: center; font-size: 8px; color: #666666;'>",
+      "<span class='title'></span> &nbsp;&middot;&nbsp; <span class='pageNumber'></span> / <span class='totalPages'></span></div>"
+    ),
+    marginTop = 0.6, marginBottom = 0.7, marginLeft = 0.4, marginRight = 0.4, scale = 0.85
+  )
+)
+```

@@ -6,18 +6,18 @@ Supplemental materials, data, and analysis code for the paper.
 
 | File | Content |
 |---|---|
-| `basel1_analysis.R` | The complete analysis: sample selection, factor analysis of the LEAP-Q, principal component analysis of the EOQ and Custom Lab questionnaires, and the beta-binomial logistic models |
-| `basel1_data.csv` | The data: one row per caregiver and recording (108 rows, 80 columns) |
-| `basel1_data_dictionary.csv` | What each column of the data file is |
-| `tables/` | The eleven tables that the script writes, so that they can be read without running it |
+| `basel1_analysis.R` | The analysis: the beta-binomial logistic models of the clips |
+| `basel1_data_long.csv` | The data in long format: one row per clip (25,365 rows, 20 columns) |
+| `basel1_data_long_dictionary.csv` | What each column of the data file is |
+| `tables/` | The three tables that the script writes, so that they can be read without running it |
 | `Supplementary_Materials.pdf` | Supplementary Materials: full model results (Tables S1-S12) |
 
 ## Running the analysis
 
-The script needs R 4.1 or later and five packages:
+The script needs R 4.1 or later and two packages:
 
 ```r
-install.packages(c("dplyr", "tidyr", "lavaan", "psych", "glmmTMB"))
+install.packages(c("dplyr", "glmmTMB"))
 ```
 
 Set the working directory to the folder that holds these files and run
@@ -26,47 +26,65 @@ Set the working directory to the folder that holds these files and run
 source("basel1_analysis.R")
 ```
 
-It takes about a minute and writes its results as csv files to `tables/`. It draws no figures.
+It takes under a minute and writes its results as csv files to `tables/`. It draws no figures.
 
-The results in the paper were obtained with R 4.4.3, lavaan 0.6-19 and psych 2.6.5. Other versions can give slightly different last digits; on a second computer (Linux, R 4.3.3 and older versions of the packages), but no number in the tables differ by more than 0.00001.
+The results in the paper were obtained with R 4.4.3. Other versions can give slightly different last digits. On a second computer (Linux, R 4.5.3, glmmTMB 1.1.14), the script gave the same numbers as the Supplementary Materials, to the decimals shown there.
 
-While it runs, psych prints `Number of categories should be increased in order to count frequencies` several times, and R warns a few times that `the standard deviation is zero`. Both are expected. The first is about an optional frequency table of `alpha()`. The second comes from the parallel analysis, which draws a resampled data set again when one of its questions has no variation.
+## The data
 
-## What the script does
+`basel1_data_long.csv` has one row per annotated clip: the 25,365 clips of the 59 caregivers who are analyzed (39 families).
 
-1. Sample. 59 of the 106 caregivers (39 families) are analyzed. `tables/exclusions.csv` gives the number left after each exclusion step.
+- `register` is ADS (adult-directed speech) or IDS (infant-directed speech).
+- `L1` is 1 for a clip in the L1 and 0 for a clip in English.
+- Every row also has the 13 scores of the caregiver and the age of the infant, so the file has everything that the models need.
+
+The file was made in three steps. The code of these steps and the answers to the questionnaires are not in this folder.
+
+1. Sample. 59 of the 106 caregivers are analyzed. Caregivers and families left after each exclusion step:
+
+   | Step | Caregivers | Families |
+   |---|---|---|
+   | All caregivers | 106 | 53 |
+   | One family removed | 104 | 52 |
+   | Has an annotated recording | 86 | 43 |
+   | One recording per caregiver (first twin only) | 86 | 43 |
+   | Has a LEAP-Q and an EOQ | 83 | 43 |
+   | Not a native English speaker | 61 | 40 |
+   | Has adult-directed speech | 59 | 39 |
+   | Has infant-directed speech | 59 | 39 |
+
 2. Scores.
    - LEAP-Q: confirmatory factor models with one to four factors of the nine questions about English (lavaan), and five scores: one for each of the four factors, and a total.
    - EOQ and Custom Lab: a parallel analysis and a principal component analysis of the 58 questions, with six varimax-rotated components (psych). These are estimated on the 77 caregivers 1. who are not native speakers of English and 2. filled in an EOQ, whether or not their recording is analyzed. Eight scores: the EOQ total, the Custom Lab total and the six components.
-3. Models. For each of the 13 scores, a beta-binomial logistic mixed model of the annotated clips (glmmTMB),
+   - In the data, the 13 scores are in SD units: 0 is the mean of the analyzed caregivers, and 1 is one standard deviation.
+3. Long format. Every annotated clip of the 59 caregivers is one row.
 
-   ```
-   cbind(L1 clips, English clips) ~ register * score + infant age + (1 | caregiver)
-   ```
+## What the script does
 
-   fitted to all caregivers and within each group (caregivers who share an L1 with their partner, and caregivers who do not), and a model with the group (`register * score * group`). Every caregiver has one recording, so `(1 | caregiver)` is the `(1 | Child:Caregiver)` of the Supplementary Materials.
+For each of the 13 scores, a beta-binomial logistic mixed model of the annotated clips (glmmTMB),
+
+```
+cbind(L1 clips, English clips) ~ register * score + infant age + (1 | infant:caregiver)
+```
+
+fitted to all caregivers and within each group (caregivers who share an L1 with their partner, and caregivers who do not), and a model with the group (`register * score * group`).
+
+- The script reads the long data. The beta-binomial takes the clips as two counts, the number of L1 clips and the number of English clips. So before it fits a model, the script counts the clips of each caregiver in each register (`count_clips()`).
+- Every caregiver was recorded with one infant, so `(1 | infant:caregiver)` is one intercept per caregiver. It is the `(1 | Child:Caregiver)` of the Supplementary Materials.
 
 ## Tables
 
 | File in `tables/` | Content | Supplementary Materials |
 |---|---|---|
-| `exclusions.csv` | Caregivers and families left after each exclusion step | |
-| `leapq_cfa_fit.csv` | Fit of the one- to four-factor models of the LEAP-Q | |
-| `leapq_cfa_3_vs_4_factors.csv` | Chi-square difference test of the three- and four-factor models | |
-| `leapq_cfa_estimates.csv` | Standardized loadings and factor correlations of the four-factor model | |
-| `pca_eigenvalues.csv` | Eigenvalues of the 58 questions, with the mean and the 95th percentile of the eigenvalues of 1000 simulated data sets | |
-| `pca_loadings.csv` | Rotated loadings and communalities | |
-| `pca_variance.csv` | Proportion of variance of each component | |
-| `reliability.csv` | Cronbach's alpha of each score | |
 | `logistic_odds_ratios.csv` | Odds ratio per SD of each score in ADS and in IDS, and their ratio, for all caregivers and within each group; q = FDR | Tables S1, S3 (LEAP-Q); S7, S9 (EOQ + Custom Lab) |
 | `logistic_group_effects.csv` | Score x Group in each register (q = FDR), and the difference between the groups at the mean score | Tables S5 (LEAP-Q), S11 (EOQ + Custom Lab) |
 | `logistic_full_models.csv` | Every coefficient of every model | Tables S2, S4, S6 (LEAP-Q); S8, S10, S12 (EOQ + Custom Lab) |
 
-In the full-output tables of the Supplementary Materials, Rows is two per caregiver (one per register).
+The full-output tables of the Supplementary Materials also give the Clip correlation. It is 1 / (1 + dispersion).
 
 ### Names of the scores
 
-| In the tables | In the paper |
+| In the data and the tables | In the paper |
 |---|---|
 | `EN_total` | English total (9 questions) (higher = less English-like profile) |
 | `EN_acquisition` | Factor 1 - English age of acquisition (higher = acquired later) |
