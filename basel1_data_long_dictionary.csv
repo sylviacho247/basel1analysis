@@ -1,0 +1,21 @@
+variable,source,description
+family,Sample,Family code
+caregiver,Sample,Caregiver code: the family code and the number of the caregiver
+infant,Sample,"Infant the caregiver was recorded with (in the family with twins, the first twin)"
+L1_group,Sample,"Share an L1 = both caregivers of the family name the same first language other than English on the LEAP-Q (couples who name Chinese, Mandarin or Cantonese, or with a missing LEAP-Q: the EOQ says the partner is X and speaks X). Do not share an L1 = different first languages, or the partner is a native speaker of English"
+register,Clip,"Register of the clip: ADS = adult-directed speech, IDS = infant-directed speech. One row is one clip of a caregiver of the analysis sample"
+L1,Clip,"Language of the clip: 1 = L1 (any language other than English), 0 = English. Clips in both languages or of undetermined language are not in the data"
+age,Recording,"Age of the infant at the recording in months, minus the mean age of the infants of the analysis sample"
+EN_total,"LEAP-Q, English","Total of the nine questions of the four factors below, in SD units (higher = less English-like profile). NA = too few answers for the score (also in EN_acquisition and EN_fluency)"
+EN_acquisition,"LEAP-Q, English","Factor 1, age of acquisition: mean of the age at which the caregiver was first exposed to English and the age at which they began reading in English, in SD units (higher = acquired later)"
+EN_fluency,"LEAP-Q, English","Factor 2, age of fluency: mean of the age at which the caregiver became fluent in English and the age at which they became fluent reading in English, in SD units (higher = fluent later)"
+EN_proficiency,"LEAP-Q, English","Factor 3, proficiency: 10 minus the mean of the caregiver's speaking, listening and reading proficiency in English (each rated 0-10), in SD units (higher = less proficient)"
+EN_accent,"LEAP-Q, English","Factor 4, accent: mean of the caregiver's own rating of their foreign accent in English and of how often others identify them as a non-native speaker of English (each rated 0-10), in SD units (higher = stronger accent)"
+EOQ_total,EOQ,"Total of the 31 questions, in SD units (higher = more oriented to the heritage language and group)"
+CustomLab_total,Custom Lab,"Total of the 27 questions, in SD units (higher = more oriented to the heritage language)"
+PC1,EOQ + Custom Lab,"Component 1, commitment to the heritage language, in SD units (higher = heritage language more important for self and child)"
+PC2,EOQ + Custom Lab,"Component 2, heritage-language orientation, in SD units (higher = speaks, reads, writes and prefers the heritage language more)"
+PC3,EOQ + Custom Lab,"Component 3, discrimination, in SD units (higher = less discrimination experienced)"
+PC4,EOQ + Custom Lab,"Component 4, importance of language to identity and public life, in SD units (higher = both languages matter more)"
+PC5,EOQ + Custom Lab,"Component 5, 'one language harms the other', in SD units (higher = stronger belief that one language harms the other)"
+PC6,EOQ + Custom Lab,"Component 6, childhood heritage-group network, in SD units (higher = more heritage-group schoolmates, friends and neighbors)"
