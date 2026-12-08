@@ -1,81 +1,21 @@
 variable,source,description
 family,Sample,Family code
 caregiver,Sample,Caregiver code: the family code and the number of the caregiver
-infant,Sample,Infant the caregiver was recorded with. The parents of the twins have one row per twin; the analysis keeps the first
-native_english,Sample,"Native speaker of English: Yes, No, or unknown (no LEAP-Q)"
-has_LEAPQ,Sample,The caregiver filled in a LEAP-Q
-has_EOQ,Sample,The caregiver filled in an EOQ
-annotated_minutes,Recording,Minutes of annotated speech of the caregiver in the recording (empty = the recording is not annotated)
-infant_age_months,Recording,"Age of the infant at the recording, in months"
-L1_group,Sample,"Share an L1 = both caregivers of the family name the same first language other than English on the LEAP-Q (couples who name Chinese, Mandarin or Cantonese, or with a missing LEAP-Q: the EOQ says the partner is X and speaks X). Do not share an L1 = different first languages, or the partner is a native speaker of English. Given for the caregivers of the analysis sample"
-n_L1_ADS,Recording,Number of adult-directed clips in the L1 (any language other than English). Clips in both languages or of undetermined language are not counted
-n_EN_ADS,Recording,Number of adult-directed clips in English
-n_L1_IDS,Recording,Number of infant-directed clips in the L1 (any language other than English)
-n_EN_IDS,Recording,Number of infant-directed clips in English
-AgeAcq,"LEAP-Q, English",Age first exposed to English (years)
-AgeRead,"LEAP-Q, English",Age began reading in English (years; -1 = not applicable)
-AgeFluent,"LEAP-Q, English",Age became fluent in English (years; -1 = not applicable)
-AgeFluRead,"LEAP-Q, English",Age became fluent reading in English (years; -1 = not applicable)
-SpeakProf,"LEAP-Q, English",Speaking proficiency in English (0-10)
-ListenProf,"LEAP-Q, English",Listening proficiency in English (0-10)
-ReadProf,"LEAP-Q, English",Reading proficiency in English (0-10)
-SelfAccent,"LEAP-Q, English","Foreign accent in English, own rating (0 = none, 10 = pervasive)"
-OtherAccent,"LEAP-Q, English","How often others identify the caregiver as a non-native speaker of English (0 = never, 10 = always)"
-friendID,EOQ: Ethnic network: now,"Friends are X (in every question, X = the heritage language or ethnic group of the caregiver)"
-neighbourID,EOQ: Ethnic network: now,Neighbors are X
-colleagueID,EOQ: Ethnic network: now,Colleagues are X
-kidschoolID,EOQ: Ethnic network: childhood,Schoolmates were X
-kidfriendID,EOQ: Ethnic network: childhood,Childhood friends were X
-kidneighbourID,EOQ: Ethnic network: childhood,Childhood neighbors were X
-speak.well,EOQ: Heritage language: ability & use,Speaks X well
-lang.understand,EOQ: Heritage language: ability & use,Understands X well
-speak.freq,EOQ: Heritage language: ability & use,Speaks X often
-lang.read.comf,EOQ: Heritage language: ability & use,Comfortable reading X
-lang.write.comf,EOQ: Heritage language: ability & use,Comfortable writing X
-magazine.lang,EOQ: Heritage language: ability & use,Reads print media in X
-speak.pref,EOQ: Heritage language: preference & choice,Prefers speaking X (answered from X = 1 to English = 5; reversed in the analysis)
-read.pref,EOQ: Heritage language: preference & choice,Prefers reading X (answered from X = 1 to English = 5; reversed in the analysis)
-radio.pref,EOQ: Heritage language: preference & choice,Prefers radio / TV in X (answered from X = 1 to English = 5; reversed in the analysis)
-fam.choice,EOQ: Heritage language: preference & choice,Speaks X with family (answered from X = 1 to English = 5; reversed in the analysis)
-frd.choice,EOQ: Heritage language: preference & choice,Speaks X with friends (answered from X = 1 to English = 5; reversed in the analysis)
-personal.choice,EOQ: Heritage language: preference & choice,Speaks X about personal things (answered from X = 1 to English = 5; reversed in the analysis)
-angry.choice,EOQ: Heritage language: preference & choice,Speaks X when angry (answered from X = 1 to English = 5; reversed in the analysis)
-speak.with.parents,EOQ: Heritage language: with family,Speaks X with parents
-speak.with.grand,EOQ: Heritage language: with family,Speaks X with grandparents
-speak.with.children,EOQ: Heritage language: with family,Speaks X with own children
-kids.learn.lang,EOQ: Cultural attitudes,X-Canadian kids should learn the X language
-kids.learn.culture,EOQ: Cultural attitudes,X-Canadian kids should learn X culture
-neighbour.culture,EOQ: Cultural attitudes,Would rather live in an X neighborhood
-marry.culture,EOQ: Cultural attitudes,X should only marry X
-job.discrim,EOQ: Discrimination,Problems getting a job (being X)
-house.discrim,EOQ: Discrimination,Problems renting / buying (being X)
-skl.discrim,EOQ: Discrimination,Treated differently at school
-treat.discrim,EOQ: Discrimination,Treated badly for being X
-eth.discrim,EOQ: Discrimination,Much discrimination against X in Canada
-self.speak,Custom Lab: Own language attitudes,Important for me to speak X
-self.read,Custom Lab: Own language attitudes,Important for me to read / write X
-self.improve,Custom Lab: Own language attitudes,Hope to improve my X
-self.fluent.lang,Custom Lab: Own language attitudes,Want to be seen as fluent in X
-self.fluent.eng,Custom Lab: Own language attitudes,Want to be seen as fluent in English (reversed in the analysis)
-self.peers.lang,Custom Lab: Own language attitudes,My X compared with peers
-self.peers.eng,Custom Lab: Own language attitudes,My English compared with peers (reversed in the analysis)
-self.neg.eng,Custom Lab: Own language attitudes,Using X will harm my English (reversed in the analysis)
-self.neg.lang,Custom Lab: Own language attitudes,Using English will harm my X
-self.imp.lang,Custom Lab: Own language attitudes,X is important to my identity
-self.imp.eng,Custom Lab: Own language attitudes,English is important to my identity (reversed in the analysis)
-self.resources,Custom Lab: Own language attitudes,I have resources to improve my X
-self.comm,Custom Lab: Own language attitudes,Local X community matters to me
-child.speak,Custom Lab: Child language attitudes,Hope my child speaks X
-child.read,Custom Lab: Child language attitudes,Hope my child reads / writes X
-child.neg.lang,Custom Lab: Child language attitudes,Child's X will harm their English (reversed in the analysis)
-child.neg.eng,Custom Lab: Child language attitudes,Child's English will harm their X
-child.resources,Custom Lab: Child language attitudes,Resources exist for my child's X
-comm.good.eng,Custom Lab: Community & public life,English is good for my community (reversed in the analysis)
-comm.good.lang,Custom Lab: Community & public life,X is good for my community
-comm.canada.eng,Custom Lab: Community & public life,English is a language of Canada (reversed in the analysis)
-comm.canada.lang,Custom Lab: Community & public life,X is a language of Canada
-comm.vis.eng,Custom Lab: Community & public life,English should be more visible (reversed in the analysis)
-comm.vis.lang,Custom Lab: Community & public life,X should be more visible
-comm.schools.lang,Custom Lab: Community & public life,X should be taught in schools
-comm.multi.supp,Custom Lab: Community & public life,BC could do more for multilingualism
-comm.multi.rep,Custom Lab: Community & public life,BC represents multilingualism well
+infant,Sample,"Infant the caregiver was recorded with (in the family with twins, the first twin)"
+L1_group,Sample,"Share an L1 or Do not share an L1, as in basel1_data.csv"
+register,Clip,"Register of the clip: ADS = adult-directed speech, IDS = infant-directed speech. One row is one clip of a caregiver of the analysis sample"
+L1,Clip,"Language of the clip: 1 = L1 (any language other than English), 0 = English. Clips in both languages or of undetermined language are not in the data"
+age,Recording,"Age of the infant at the recording in months, minus the mean age of the infants of the analysis sample"
+EN_total,"LEAP-Q, English","Total of the nine questions, in SD units (higher = less English-like profile). NA = too few answers for the score (also in EN_acquisition and EN_fluency)"
+EN_acquisition,"LEAP-Q, English","Factor 1, age of acquisition: mean of AgeAcq and AgeRead, in SD units (higher = acquired later)"
+EN_fluency,"LEAP-Q, English","Factor 2, age of fluency: mean of AgeFluent and AgeFluRead, in SD units (higher = fluent later)"
+EN_proficiency,"LEAP-Q, English","Factor 3, proficiency: 10 minus the mean of SpeakProf, ListenProf and ReadProf, in SD units (higher = less proficient)"
+EN_accent,"LEAP-Q, English","Factor 4, accent: mean of SelfAccent and OtherAccent, in SD units (higher = stronger accent)"
+EOQ_total,EOQ,"Total of the 31 questions, in SD units (higher = more oriented to the heritage language and group)"
+CustomLab_total,Custom Lab,"Total of the 27 questions, in SD units (higher = more oriented to the heritage language)"
+PC1,EOQ + Custom Lab,"Component 1, commitment to the heritage language, in SD units (higher = heritage language more important for self and child)"
+PC2,EOQ + Custom Lab,"Component 2, heritage-language orientation, in SD units (higher = speaks, reads, writes and prefers the heritage language more)"
+PC3,EOQ + Custom Lab,"Component 3, discrimination, in SD units (higher = less discrimination experienced)"
+PC4,EOQ + Custom Lab,"Component 4, importance of language to identity and public life, in SD units (higher = both languages matter more)"
+PC5,EOQ + Custom Lab,"Component 5, 'one language harms the other', in SD units (higher = stronger belief that one language harms the other)"
+PC6,EOQ + Custom Lab,"Component 6, childhood heritage-group network, in SD units (higher = more heritage-group schoolmates, friends and neighbors)"
